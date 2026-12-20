@@ -65,7 +65,7 @@ jobs:
         run: npm install
 
       - name: Render 1080p Documentary
-        run: npx remotion render src/index.ts VexalLedgerDoc out/vexal_ledger_final.mp4 --codec=h264
+        run: npx remotion render src/index.ts VexalLedgerDoc out/vexal_ledger_final.mp4 --codec=h264 --public-dir=public
 
       - name: Upload Final Video Artifact
         uses: actions/upload-artifact@v4
