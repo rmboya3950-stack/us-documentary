@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   AbsoluteFill,
   Audio,
@@ -19,67 +19,117 @@ interface WordItem {
 }
 
 const TOTAL_IMAGES = 25;
-const SCENE_DURATION = 180; // 6 seconds @ 30fps (5-7s sweet spot)
+const SCENE_DURATION = 180; // 6 seconds @ 30fps
+const OUTRO_LOCK_FRAMES = 360; // Lock scene25.jpg for final ~12 seconds
 const TWIST_FRAME = 13950; // ~7:45 mark for twist camera shake & boom
+
+function buildChunks(words: WordItem[]): WordItem[][] {
+  const chunks: WordItem[][] = [];
+  let current: WordItem[] = [];
+
+  for (let i = 0; i < words.length; i++) {
+    const item = words[i];
+    const clean = item.word.trim();
+    if (!clean) continue;
+
+    current.push({ ...item, word: clean });
+
+    const endsSentence = /[.!?…]$/.test(clean);
+    const endsClause = /[,;:—-]$/.test(clean);
+    const isNumericFragment = /^[,0-9]+$/.test(clean);
+
+    const shouldBreak =
+      current.length >= 6 ||
+      (endsSentence && current.length >= 3) ||
+      (endsClause && current.length >= 4 && !isNumericFragment);
+
+    if (shouldBreak) {
+      chunks.push(current);
+      current = [];
+    }
+  }
+
+  if (current.length > 0) {
+    chunks.push(current);
+  }
+  return chunks;
+}
 
 export const MainVideo: React.FC = () => {
   const frame = useCurrentFrame();
   const { durationInFrames, fps } = useVideoConfig();
   const currentTime = frame / fps;
 
-  // Current scene index (loops cleanly across 25 images every 6s)
+  const isOutroLocked = frame >= Math.max(0, durationInFrames - OUTRO_LOCK_FRAMES);
   const sceneIndex = Math.floor(frame / SCENE_DURATION);
   const frameInScene = frame % SCENE_DURATION;
-  const imgNumber = String((sceneIndex % TOTAL_IMAGES) + 1).padStart(2, '0');
+
+  const imgNumber = isOutroLocked
+    ? '25'
+    : String((sceneIndex % TOTAL_IMAGES) + 1).padStart(2, '0');
   const imageSrc = staticFile(`images/scene${imgNumber}.jpg`);
 
-  // Alternating Zoom-In / Zoom-Out + Subtle Pan
+  // Overscan >= 1.06 hides corner watermarks while keeping smooth alternating zoom/pan
   const isZoomIn = sceneIndex % 2 === 0;
-  const scale = interpolate(
-    frameInScene,
-    [0, SCENE_DURATION],
-    isZoomIn ? [1.0, 1.12] : [1.12, 1.0],
-    { extrapolateRight: 'clamp' }
-  );
-  const translateX = interpolate(
-    frameInScene,
-    [0, SCENE_DURATION],
-    isZoomIn ? [-12, 12] : [12, -12],
-    { extrapolateRight: 'clamp' }
-  );
+  const scale = isOutroLocked
+    ? interpolate(frame, [durationInFrames - OUTRO_LOCK_FRAMES, durationInFrames], [1.08, 1.16], {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      })
+    : interpolate(
+        frameInScene,
+        [0, SCENE_DURATION],
+        isZoomIn ? [1.06, 1.17] : [1.17, 1.06],
+        { extrapolateRight: 'clamp' }
+      );
 
-  // Subtle fade-in per scene
-  const sceneOpacity = interpolate(frameInScene, [0, 12], [0.25, 1], {
-    extrapolateRight: 'clamp',
-  });
+  const translateX = isOutroLocked
+    ? 0
+    : interpolate(
+        frameInScene,
+        [0, SCENE_DURATION],
+        isZoomIn ? [-14, 14] : [14, -14],
+        { extrapolateRight: 'clamp' }
+      );
+
+  const sceneOpacity = isOutroLocked
+    ? 1
+    : interpolate(frameInScene, [0, 12], [0.3, 1], {
+        extrapolateRight: 'clamp',
+      });
 
   // Light camera shake on Twist reveal (~7:45)
   const isTwistWindow = frame >= TWIST_FRAME && frame <= TWIST_FRAME + 45;
   const shakeX = isTwistWindow ? Math.sin(frame * 2.5) * 6 : 0;
   const shakeY = isTwistWindow ? Math.cos(frame * 3.1) * 4 : 0;
 
-  // Group Whisper words into clean 5-word chunks for top-centered captions
-  const words = (captionsData as WordItem[]) || [];
-  const activeIndex = words.findIndex(
-    (w) => currentTime >= w.start && currentTime <= w.end
+  const chunks = useMemo(
+    () => buildChunks((captionsData as WordItem[]) || []),
+    []
   );
-  const chunkStart = activeIndex >= 0 ? Math.floor(activeIndex / 5) * 5 : -1;
-  const currentChunk =
-    chunkStart >= 0 ? words.slice(chunkStart, chunkStart + 5) : [];
 
-  // Progress bar width
+  const currentChunk = useMemo(() => {
+    for (const chunk of chunks) {
+      const start = chunk[0].start;
+      const end = chunk[chunk.length - 1].end + 0.2;
+      if (currentTime >= start && currentTime <= end) {
+        return chunk;
+      }
+    }
+    return [];
+  }, [chunks, currentTime]);
+
   const progressPct = (frame / durationInFrames) * 100;
-
-  // Scene cut frames for Whoosh SFX
   const totalScenes = Math.ceil(durationInFrames / SCENE_DURATION);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#05090d', overflow: 'hidden' }}>
-      {/* Visual Layer with Dynamic Motion & Twist Shake */}
+      {/* Visual Layer with Overscan Crop, Motion & Twist Shake */}
       <AbsoluteFill
         style={{
           transform: `translate(${translateX + shakeX}px, ${shakeY}px) scale(${scale})`,
           opacity: sceneOpacity,
+          transformOrigin: 'center center',
         }}
       >
         <Img
@@ -111,7 +161,7 @@ export const MainVideo: React.FC = () => {
             padding: '12px 26px',
             display: 'flex',
             gap: 10,
-            maxWidth: '82%',
+            maxWidth: '84%',
             justifyContent: 'center',
             flexWrap: 'wrap',
             boxShadow: '0 8px 30px rgba(0,0,0,0.65)',
@@ -119,10 +169,10 @@ export const MainVideo: React.FC = () => {
         >
           {currentChunk.map((item, idx) => {
             const isSpeaking =
-              currentTime >= item.start && currentTime <= item.end;
+              currentTime >= item.start && currentTime <= item.end + 0.08;
             return (
               <span
-                key={`${chunkStart}-${idx}`}
+                key={`${item.start}-${idx}`}
                 style={{
                   fontFamily: 'Inter, Arial, sans-serif',
                   fontSize: 42,
