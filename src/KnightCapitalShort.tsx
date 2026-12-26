@@ -11,8 +11,7 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const FPS = 30;
-const TOTAL_FRAMES = 1260; // 42 seconds
+const TOTAL_FRAMES = 1350; // 45 seconds @ 30fps
 
 interface ShortScene {
   type: "image" | "hud" | "alert" | "cta";
@@ -23,8 +22,7 @@ interface ShortScene {
 }
 
 const SHORT_SCENES: ShortScene[] = [
-  { type: "image", imgSrc: "images/scene01.jpg", topText: "AUGUST 1, 2012", subText: "9:30 AM — WALL STREET OPENS" },
-  { type: "image", imgSrc: "images/scene03.jpg", topText: "1 SECOND LATER...", subText: "AN ALGORITHM WENT ROGUE" },
+  { type: "image", imgSrc: "images/scene03.jpg", topText: "09:30:01 AM", subText: "SOMETHING WOKE UP" },
   { type: "alert", topText: "MILLIONS OF ORDERS", subText: "FIRED BLINDLY INTO THE NYSE", metric: "1,000+ / SEC" },
   { type: "image", imgSrc: "images/scene05.jpg", topText: "BUY HIGH. SELL LOW.", subText: "A NON-STOP MONEY SHREDDER" },
   { type: "hud", topText: "FIRST 60 SECONDS", subText: "VANISHED IN ONE MINUTE", metric: "-$10,000,000" },
@@ -32,7 +30,8 @@ const SHORT_SCENES: ShortScene[] = [
   { type: "hud", topText: "15 MINUTES LATER", subText: "BLEEDING $160,000 / SECOND", metric: "-$100M+ GONE" },
   { type: "image", imgSrc: "images/scene10.jpg", topText: "45 MINUTES OF CHAOS", subText: "A 17-YEAR GIANT DESTROYED" },
   { type: "hud", topText: "TOTAL LOSS", subText: "WIPED OUT BEFORE LUNCHTIME", metric: "-$440 MILLION" },
-  { type: "alert", topText: "NO HACKERS. NO FRAUD.", subText: "JUST ONE TINY MISTAKE...", metric: "1 MISSED CHECKBOX" },
+  { type: "alert", topText: "NO HACKERS. NO FRAUD.", subText: "NOT A CYBERATTACK", metric: "1 LINE OF CODE" },
+  { type: "alert", topText: "THE FATAL MISTAKE", subText: "ONE TINY OVERSIGHT...", metric: "1 MISSED CHECKBOX" },
   { type: "cta", topText: "HOW DID 1 CHECKBOX", subText: "ERASE $440 MILLION?", metric: "WATCH FULL VIDEO 👇" },
 ];
 
@@ -129,11 +128,6 @@ const ShortCard: React.FC<{ data: ShortScene; duration: number }> = ({ data, dur
           </div>
         </AbsoluteFill>
       )}
-
-      {/* Bottom Progress Bar */}
-      <div style={{ position: "absolute", bottom: 0, left: 0, width: "100%", height: 10, background: "rgba(255,255,255,0.15)" }}>
-        <div style={{ height: "100%", width: `${interpolate(frame, [0, duration], [0, 100], { extrapolateRight: "clamp" })}%`, background: "#00f5d4" }} />
-      </div>
     </AbsoluteFill>
   );
 };
@@ -143,7 +137,7 @@ export const KnightCapitalShort: React.FC = () => {
   const dur = Math.floor(TOTAL_FRAMES / count);
   return (
     <AbsoluteFill style={{ backgroundColor: "#020506" }}>
-      <Audio src={staticFile("audio/voiceover.mp3")} endAt={TOTAL_FRAMES} />
+      <Audio src={staticFile("audio/voiceover.mp3")} startFrom={1140} endAt={2490} />
       {SHORT_SCENES.map((scene, i) => (
         <Sequence key={i} from={i * dur} durationInFrames={dur + 1}>
           <ShortCard data={scene} duration={dur} />
