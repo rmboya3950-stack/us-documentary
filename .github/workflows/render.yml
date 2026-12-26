@@ -1,74 +1,25 @@
-name: Vexal Ledger Pro Auto-Render
-
+name: Render Vexal Documentary
 on:
   push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
+    branches: [main, master]
+permissions:
+  contents: write
 jobs:
   render:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repo
-        uses: actions/checkout@v4
-
-      - name: Setup Node & Python
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - name: Install Fonts
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-core
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-
-      - name: Install FFmpeg & Whisper
+      - run: npm ci || npm install
+      - name: Render Documentary
+        run: npx remotion render KnightCapitalDocumentary out/KnightCapital_Doc.mp4
+      - name: Upload to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install -q openai-whisper
-
-      - name: Generate Exact Word Timestamps & Video Config
-        run: |
-          python3 - << 'PY'
-          import json, os, subprocess, whisper
-
-          audio_path = "public/audio/voiceover.mp3"
-          dur = float(subprocess.check_output([
-              "ffprobe", "-v", "error", "-show_entries", "format=duration",
-              "-of", "default=noprint_wrappers=1:nokey=1", audio_path
-          ]).decode().strip())
-
-          config = {
-              "durationInFrames": int(dur * 30) + 30,
-              "fps": 30,
-              "hasBgm": os.path.exists("public/audio/bgm_tension.mp3"),
-              "hasWhoosh": os.path.exists("public/audio/sfx_whoosh.mp3"),
-              "hasBoom": os.path.exists("public/audio/sfx_boom.mp3"),
-          }
-          with open("src/videoConfig.json", "w") as f:
-              json.dump(config, f, indent=2)
-
-          model = whisper.load_model("base")
-          result = model.transcribe(audio_path, word_timestamps=True)
-          words = []
-          for seg in result.get("segments", []):
-              for w in seg.get("words", []):
-                  words.append({
-                      "word": w["word"].strip(),
-                      "start": round(w["start"], 3),
-                      "end": round(w["end"], 3)
-                  })
-          with open("src/captions.json", "w") as f:
-              json.dump(words, f)
-          print(f"Synced {len(words)} words | Duration: {dur:.2f}s")
-          PY
-
-      - name: Install NPM Dependencies
-        run: npm install
-
-      - name: Render 1080p Documentary
-        run: npx remotion render src/index.ts VexalLedgerDoc out/vexal_ledger_final.mp4 --codec=h264 --public-dir=public
-
-      - name: Upload Final Video Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Vexal-Ledger-Navinder-Sarao-1080p
-          path: out/vexal_ledger_final.mp4
+          TAG="video-$(date +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" out/KnightCapital_Doc.mp4 --title "Knight Capital Documentary ($TAG)" --notes "9-min HD Documentary"
