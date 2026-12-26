@@ -11,7 +11,7 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const SCENE_DURATION = 210; // 7 seconds @ 30fps
+const SCENE_DURATION = 215; // ~7.16 seconds @ 30fps (78 scenes = 9m 19s)
 
 interface SceneData {
   type: "image" | "chart" | "hud" | "alert";
@@ -24,52 +24,88 @@ interface SceneData {
 }
 
 const SCENES: SceneData[] = [
-  { type: "image", imgSrc: "images/scene01.jpg", badge: "WALL STREET • 09:30:00 AM", title: "THE OPENING BELL", sub: "August 1st, 2012 — Just another quiet Wednesday morning." },
-  { type: "hud", badge: "KNIGHT CAPITAL GROUP", title: "THE INVISIBLE GIANT", sub: "Handling 20% of all US retail stock trades.", metric: "$20,000,000,000+", metricLabel: "DAILY TRADE VOLUME" },
-  { type: "image", imgSrc: "images/scene02.jpg", badge: "JERSEY CITY HQ", title: "9:30:01 AM", sub: "Engineers settled in with their morning coffee." },
-  { type: "alert", badge: "SYSTEM TRIGGER", title: "ALGORITHM AWAKENS", sub: "SMARS routing software fires the first batch.", metric: "4,000,000+", metricLabel: "TRADES PER MINUTE" },
-  { type: "image", imgSrc: "images/scene03.jpg", badge: "DATA CENTER", title: "THE FLOOD BEGINS", sub: "Millions of phantom orders surge into the NYSE." },
-  { type: "chart", badge: "LIVE MARKET IMPACT", title: "BUYING HIGH, SELLING LOW", sub: "Buying at the asking price, selling at the bid.", metric: "-$10,000,000", metricLabel: "LOSS IN 60 SECONDS" },
-  { type: "image", imgSrc: "images/scene04.jpg", badge: "TRADING FLOOR", title: "9:35 AM • MASS PANIC", sub: "Nobody knew which server was sending the orders." },
-  { type: "hud", badge: "FINANCIAL HEMORRHAGE", title: "$10 MILLION PER MINUTE", sub: "Screaming engineers frantically testing code.", metric: "-$150,000,000", metricLabel: "CUMULATIVE LOSS" },
-  { type: "image", imgSrc: "images/scene05.jpg", badge: "NYSE EMERGENCY", title: "CALLING THE EXCHANGE", sub: "Knight Capital begs NYSE to halt trading. Request denied.", metric: "154 STOCKS", metricLabel: "UNDER ATTACK" },
-  { type: "chart", badge: "THE EXTINCTION CLOCK", title: "45 MINUTES OF CHAOS", sub: "Four million illegal trades executed blindly.", metric: "-$440,000,000", metricLabel: "FINAL LOSS" },
-  { type: "image", imgSrc: "images/scene06.jpg", badge: "MARKET MAKERS", title: "HOW WALL STREET WORKS", sub: "Matching buyers and sellers in microseconds." },
-  { type: "hud", badge: "FRACTIONS OF A PENNY", title: "HIGH FREQUENCY REVENUE", sub: "Millions of tiny trades compound into massive profits.", metric: "1,400+ EMPLOYEES", metricLabel: "GLOBAL WORKFORCE" },
-  { type: "image", imgSrc: "images/scene07.jpg", badge: "NYSE PROGRAM", title: "THE NEW RETAIL PROGRAM", sub: "Designed to give retail traders better prices." },
-  { type: "alert", badge: "JULY 31, 2012", title: "THE SOFTWARE UPDATE", sub: "SMARS router update scheduled before market open." },
-  { type: "image", imgSrc: "images/scene08.jpg", badge: "SERVER ROOM", title: "8 SERVERS TO UPDATE", sub: "Technician manual deployment in the midnight hours." },
-  { type: "hud", badge: "DEPLOYMENT CHECK", title: "SERVER 1 TO 7: COMPLETED", sub: "Code successfully installed on seven servers.", metric: "7 / 8 SERVERS", metricLabel: "UPDATED" },
-  { type: "alert", badge: "THE CRITICAL ERROR", title: "SERVER 8 WAS MISSED", sub: "Technician skipped the final server without verification.", metric: "SERVER 08", metricLabel: "STILL RUNNING OLD CODE" },
-  { type: "image", imgSrc: "images/scene09.jpg", badge: "THE GHOST IN THE SYSTEM", title: "A TICKING TIME BOMB", sub: "Server 8 kept nine-year-old decommissioned code." },
-  { type: "image", imgSrc: "images/scene10.jpg", badge: "2003 RELIC", title: "THE 'POWER PEG' ALGORITHM", sub: "A test function from 2003 never deleted from software." },
-  { type: "hud", badge: "UNUSED CODE", title: "DORMANT FOR 9 YEARS", sub: "Sitting inactive in code repositories like a landmine.", metric: "3,285 DAYS", metricLabel: "DORMANT IN PRODUCTION" },
-  { type: "image", imgSrc: "images/scene11.jpg", badge: "REUSED FLAGS", title: "THE FATAL SHORTCUT", sub: "Engineers used the same trigger flag as Power Peg." },
-  { type: "alert", badge: "THE TRIGGER", title: "ZOMBIE CODE WAKES UP", sub: "Server 8 interpreted the new flag as 'Activate Power Peg'.", metric: "STATUS: ACTIVE", metricLabel: "POWER PEG SIMULATOR" },
-  { type: "image", imgSrc: "images/scene12.jpg", badge: "MISSING SAFETY", title: "A MACHINE WITH NO BRAKES", sub: "The internal order counter had been moved in 2005." },
-  { type: "hud", badge: "INFINITE LOOP", title: "BUY, BUY, BUY", sub: "Power Peg executed trades non-stop without checking limits.", metric: "4,000,000+", metricLabel: "UNCHECKED TRADES" },
-  { type: "image", imgSrc: "images/scene13.jpg", badge: "9:30 AM OPEN", title: "THE TRIGGER FLIPPED", sub: "The first batch of client orders woke the beast." },
-  { type: "chart", badge: "SPIKING VOLUME", title: "154 STOCKS DISTORTED", sub: "Volume in random stocks spiked by thousands of percent.", metric: "154 STOCKS", metricLabel: "AFFECTED" },
-  { type: "image", imgSrc: "images/scene14.jpg", badge: "9:31 AM", title: "97 WARNING EMAILS", sub: "Automated systems sent 97 alerts before open." },
-  { type: "alert", badge: "UNREAD ALERTS", title: "IGNORED WARNINGS", sub: "Alerts treated as routine; nobody read them.", metric: "97 ALERTS", metricLabel: "SENT & UNREAD" },
-  { type: "image", imgSrc: "images/scene15.jpg", badge: "9:35 AM", title: "THE WRONG FIX", sub: "Engineers panicking, trying to roll back the update." },
-  { type: "hud", badge: "THE FATAL DECISION", title: "ROLLBACK ACCIDENT", sub: "They uninstalled new code, pushing old code to all 8 servers.", metric: "8 / 8 SERVERS", metricLabel: "NOW INFECTED" },
-  { type: "image", imgSrc: "images/scene01.jpg", badge: "9:45 AM", title: "8X MULTIPLIER", sub: "The rogue algorithm was now running on every server." },
-  { type: "chart", badge: "TERMINAL VELOCITY", title: "SEVEN BILLION DOLLARS", sub: "Holding billions of dollars of shares rapidly losing value.", metric: "-$440,000,000", metricLabel: "CUMULATIVE LOSS" },
-  { type: "image", imgSrc: "images/scene02.jpg", badge: "10:15 AM", title: "KILL SWITCH ENGAGED", sub: "The system was finally taken completely offline." },
-  { type: "image", imgSrc: "images/scene03.jpg", badge: "AUGUST 2, 2012", title: "75% STOCK CRASH", sub: "Knight Capital shares collapsed overnight." },
-  { type: "hud", badge: "BANKRUPTCY IMMINENT", title: "THE $400M EMERGENCY RESCUE", sub: "Rivals bought Knight Capital for pennies on the dollar.", metric: "$400,000,000", metricLabel: "EMERGENCY BAILOUT" },
-  { type: "image", imgSrc: "images/scene04.jpg", badge: "SEC INVESTIGATION", title: "$12 MILLION FINE", sub: "Fined for severe lack of internal technological controls." },
-  { type: "alert", badge: "THE AFTERMATH", title: "ACQUIRED & ERASED", sub: "Knight Capital disappeared, absorbed by Getco." },
-  { type: "image", imgSrc: "images/scene05.jpg", badge: "THE HIDDEN LESSON", title: "A FRAGILE WORLD", sub: "One typing mistake destroyed a Wall Street giant.", metric: "80%+", metricLabel: "ALGORITHMIC TRADING TODAY" },
-  { type: "hud", badge: "THE FINAL QUESTION", title: "WHO IS IN CONTROL?", sub: "How many Server Eights are running the global economy right now?", metric: "1 UNCHECKED BOX", metricLabel: "COST: $440,000,000" },
+  // CHAPTER 1: THE 45-MINUTE EXTINCTION (0:00 - 1:55)
+  { type: "image", imgSrc: "images/scene01.jpg", badge: "WALL STREET • 09:30:00 AM", title: "THE OPENING BELL", sub: "August 1st, 2012 — A quiet Wednesday morning in New York." },
+  { type: "image", imgSrc: "images/scene02.jpg", badge: "JERSEY CITY HQ", title: "INSIDE KNIGHT CAPITAL", sub: "Engineers watching monitors across the Hudson River." },
+  { type: "hud", badge: "WALL STREET PLUMBING", title: "THE INVISIBLE GIANT", sub: "Handling nearly 20% of all US retail stock trades.", metric: "20% MARKET", metricLabel: "OF ALL US RETAIL TRADES" },
+  { type: "image", imgSrc: "images/scene03.jpg", badge: "09:30:01 AM", title: "SOMETHING WOKE UP", sub: "One second after open, an automated system went rogue." },
+  { type: "alert", badge: "SYSTEM OVERLOAD", title: "MILLIONS OF ORDERS", sub: "Firing blind trades into the New York Stock Exchange.", metric: "1,000+ / SEC", metricLabel: "UNSTOPPABLE ORDER FLOOD" },
+  { type: "image", imgSrc: "images/scene05.jpg", badge: "BUY HIGH, SELL LOW", title: "THE MONEY SHREDDER", sub: "Buying at the highest price and selling at the lowest." },
+  { type: "chart", badge: "09:31:00 AM", title: "FIRST 60 SECONDS", sub: "Ten million dollars vanished in a single minute.", metric: "-$10,000,000", metricLabel: "LOST IN 60 SECONDS" },
+  { type: "image", imgSrc: "images/scene08.jpg", badge: "09:45:00 AM", title: "PURE PANIC ON THE FLOOR", sub: "Engineers screaming across desks, hunting the rogue server." },
+  { type: "hud", badge: "BLEEDING CASH", title: "OVER $100M GONE", sub: "Executives frantically calling the NYSE to pull the plug.", metric: "-$100,000,000+", metricLabel: "LOST IN 15 MINUTES" },
+  { type: "image", imgSrc: "images/scene10.jpg", badge: "45 MINUTES OF CHAOS", title: "$10 MILLION EVERY MINUTE", sub: "Nobody knew which server was firing. Nobody could stop it." },
+  { type: "chart", badge: "10:15:00 AM • SHUTDOWN", title: "FINANCIALLY EXECUTED", sub: "A 17-year-old Wall Street giant destroyed before lunchtime.", metric: "-$440,000,000", metricLabel: "TOTAL LOSS IN 45 MINUTES" },
+  { type: "alert", badge: "NO HACKERS • NO INSIDERS", title: "NOT A CYBERATTACK", sub: "Not a Russian hack. Not a rogue trader stealing money.", metric: "1 LINE OF CODE", metricLabel: "AND ONE MISSED CHECKBOX" },
+
+  // CHAPTER 2: THE INVISIBLE ENGINE (1:55 - 3:55)
+  { type: "image", imgSrc: "images/scene01.jpg", badge: "CHAPTER 02", title: "THE INVISIBLE ENGINE", sub: "How one tiny mistake erased nearly half a billion dollars." },
+  { type: "image", imgSrc: "images/scene05.jpg", badge: "BEHIND THE BUY BUTTON", title: "WHAT MARKET MAKERS DO", sub: "Matching buyers and sellers in milliseconds automatically." },
+  { type: "hud", badge: "HIGH-FREQUENCY SCALE", title: "FRACTIONS OF A PENNY", sub: "Billions of shares a day turned into a money-printing machine.", metric: "$20B+ DAILY", metricLabel: "TRADING VOLUME" },
+  { type: "image", imgSrc: "images/scene02.jpg", badge: "2012 POWERHOUSE", title: "ROCK-SOLID REPUTATION", sub: "Over 1,400 employees and lightning-fast execution." },
+  { type: "hud", badge: "COMPANY SCALE", title: "WALL STREET TITAN", sub: "Trusted by the biggest retail brokerages in America.", metric: "1,400+ STAFF", metricLabel: "GLOBAL WORKFORCE" },
+  { type: "image", imgSrc: "images/scene04.jpg", badge: "NEW NYSE PROGRAM", title: "RETAIL LIQUIDITY PROGRAM", sub: "A brand-new NYSE rule designed for everyday investors." },
+  { type: "alert", badge: "CORE ROUTER UPDATE", title: "UPDATING 'SMARS'", sub: "Knight Capital had to update its core trading brain fast.", metric: "SMARS ROUTER", metricLabel: "TIGHT DEADLINE: AUG 1" },
+  { type: "image", imgSrc: "images/scene05.jpg", badge: "HOW SMARS WORKED", title: "SLICING MASSIVE ORDERS", sub: "Breaking giant client orders into tiny child orders at light speed." },
+  { type: "image", imgSrc: "images/scene04.jpg", badge: "NIGHT OF JULY 31", title: "MANUAL DEPLOYMENT", sub: "A technician began copying the new code late at night." },
+  { type: "hud", badge: "SERVER ARCHITECTURE", title: "EIGHT CORE SERVERS", sub: "The SMARS software ran across eight separate machines.", metric: "8 SERVERS", metricLabel: "REQUIRED MANUAL UPDATE" },
+  { type: "image", imgSrc: "images/scene03.jpg", badge: "DEPLOYMENT IN PROGRESS", title: "SERVERS 1 THROUGH 7", sub: "One by one, seven servers received the brand-new code." },
+  { type: "hud", badge: "NO CHECKLIST • NO REVIEW", title: "7 OUT OF 8 UPDATED", sub: "No automated deployment tool. No second pair of eyes.", metric: "7 / 8 DONE", metricLabel: "1 SERVER LEFT BEHIND" },
+  { type: "image", imgSrc: "images/scene06.jpg", badge: "THE FATAL OMISSION", title: "SERVER EIGHT WAS MISSED", sub: "The new code was never copied onto the eighth server." },
+  { type: "alert", badge: "THE HIDDEN CONSEQUENCE", title: "IT WOKE UP A GHOST", sub: "Missing one server shouldn't have killed the company.", metric: "SERVER 08", metricLabel: "RUNNING OLD CODE" },
+
+  // CHAPTER 3: THE GHOST IN SERVER EIGHT (3:55 - 6:05)
+  { type: "image", imgSrc: "images/scene07.jpg", badge: "CHAPTER 03", title: "A RELIC FROM 2003", sub: "Buried deep inside Server Eight was nine-year-old dead code." },
+  { type: "hud", badge: "THE ZOMBIE FUNCTION", title: "MEET 'POWER PEG'", sub: "A 2003 test simulator built to move stock prices in a lab.", metric: "YEAR: 2003", metricLabel: "POWER PEG CREATED" },
+  { type: "image", imgSrc: "images/scene07.jpg", badge: "NEVER DELETED", title: "THE BURIED LANDMINE", sub: "They turned Power Peg off in 2003—but left it in the code." },
+  { type: "hud", badge: "DORMANT FOR A DECADE", title: "9 YEARS UNTOUCHED", sub: "Waiting silently inside SMARS like an unexploded bomb.", metric: "3,285 DAYS", metricLabel: "DORMANT IN PRODUCTION" },
+  { type: "image", imgSrc: "images/scene04.jpg", badge: "JULY 31, 2012", title: "REUSING AN OLD SWITCH", sub: "Engineers needed a digital flag to activate the new NYSE feature." },
+  { type: "alert", badge: "THE FATAL SHORTCUT", title: "SAME FLAG, DIFFERENT CODE", sub: "Instead of a new switch, they reused Power Peg's old flag.", metric: "FLAG REUSED", metricLabel: "CRITICAL CODE COLLISION" },
+  { type: "image", imgSrc: "images/scene06.jpg", badge: "SERVERS 1 TO 7", title: "WORKING AS PLANNED", sub: "On the seven updated servers, the flag ran the new NYSE code." },
+  { type: "image", imgSrc: "images/scene11.jpg", badge: "ON SERVER EIGHT", title: "ZOMBIE CODE ACTIVATED", sub: "Flipping that exact same switch woke up Power Peg." },
+  { type: "alert", badge: "09:30 AM • LIVE MARKET", title: "POWER PEG IS LIVE", sub: "The first real client orders hit the nine-year-old simulator.", metric: "STATUS: LIVE", metricLabel: "REAL MONEY AT RISK" },
+  { type: "image", imgSrc: "images/scene03.jpg", badge: "THE 2005 CHANGE", title: "A MACHINE WITH NO BRAKES", sub: "Back in 2005, engineers had moved Power Peg's safety counter." },
+  { type: "hud", badge: "BROKEN STOP LOGIC", title: "INFINITE BUY LOOP", sub: "It bought shares, checked a broken counter, and bought again.", metric: "0 BRAKES", metricLabel: "SAFETY COUNTER MISSING" },
+  { type: "image", imgSrc: "images/scene05.jpg", badge: "UNSTOPPABLE LOOP", title: "BUY. BUY. BUY.", sub: "Over and over, thousands of times every single second." },
+  { type: "chart", badge: "EXCHANGE FLOODED", title: "154 STOCKS HIT", sub: "Server Eight flooded the NYSE with millions of rogue orders.", metric: "154 STOCKS", metricLabel: "DISTORTED IN MINUTES" },
+
+  // CHAPTER 4: 45 MINUTES OF PURE CHAOS (6:05 - 8:00)
+  { type: "image", imgSrc: "images/scene08.jpg", badge: "CHAPTER 04 • 09:31 AM", title: "THE MARKET LOSES ITS MIND", sub: "Boring, stable stocks suddenly spiked 20%, 50%, even 150%." },
+  { type: "chart", badge: "EXTREME VOLATILITY", title: "VERTICAL SPIKES & CRASHES", sub: "Traders across Wall Street stared at their screens in disbelief.", metric: "+150% SPIKE", metricLabel: "FOLLOWED BY INSTANT CRASH" },
+  { type: "image", imgSrc: "images/scene09.jpg", badge: "BEFORE MARKET OPEN", title: "97 WARNING EMAILS", sub: "Server Eight had already sent 97 automated error alerts." },
+  { type: "alert", badge: "IGNORED ALERTS", title: "NOBODY READ THEM", sub: "The emails weren't flagged high-priority. They went unread.", metric: "97 EMAILS", metricLabel: "UNREAD WARNINGS" },
+  { type: "image", imgSrc: "images/scene02.jpg", badge: "REAL-TIME BLEED", title: "$160,000 PER SECOND", sub: "Live money pouring out of Knight Capital every heartbeat." },
+  { type: "hud", badge: "BURN RATE", title: "CATASTROPHIC SPEED", sub: "Faster than any human could calculate or stop.", metric: "-$160K / SEC", metricLabel: "REAL-TIME LOSS RATE" },
+  { type: "image", imgSrc: "images/scene10.jpg", badge: "PANIC RESPONSE", title: "THE ROLLBACK ATTEMPT", sub: "In sheer panic, engineers tried to undo the update." },
+  { type: "alert", badge: "THE FATAL TWIST", title: "UNINSTALLING THE NEW CODE", sub: "They removed the working code from Servers 1 through 7.", metric: "WRONG FIX", metricLabel: "OLD CODE PUSHED TO ALL 8" },
+  { type: "image", imgSrc: "images/scene11.jpg", badge: "8X MULTIPLIER", title: "ALL EIGHT SERVERS INFECTED", sub: "Instead of stopping the bleeding, they multiplied it by eight." },
+  { type: "hud", badge: "TOTAL SYSTEM FAILURE", title: "8 / 8 RUNNING POWER PEG", sub: "Every single server was now firing blind, unstoppable orders.", metric: "8 / 8 SERVERS", metricLabel: "FIRING ROGUE ORDERS" },
+  { type: "image", imgSrc: "images/scene12.jpg", badge: "45 MINUTES LATER", title: "4 MILLION TRADES", sub: "Over $7 billion in unwanted, overpriced stocks accumulated." },
+  { type: "hud", badge: "UNWANTED INVENTORY", title: "$7 BILLION BOUGHT", sub: "Holding billions in shares crashing back to normal value.", metric: "$7,000,000,000", metricLabel: "UNWANTED STOCKS" },
+  { type: "image", imgSrc: "images/scene03.jpg", badge: "10:15 AM • KILL SWITCH", title: "SYSTEM FINALLY KILLED", sub: "They found the root cause—but the damage was irreversible." },
+  { type: "chart", badge: "THE FINAL BILL", title: "$440 MILLION LOST", sub: "More than Knight Capital had earned in an entire year.", metric: "-$440,000,000", metricLabel: "WIPED OUT BEFORE LUNCH" },
+
+  // CHAPTER 5: THE AFTERMATH & LESSON (8:00 - 9:19)
+  { type: "image", imgSrc: "images/scene13.jpg", badge: "CHAPTER 05 • NEXT MORNING", title: "75% STOCK COLLAPSE", sub: "Knight Capital's own stock price crashed overnight." },
+  { type: "chart", badge: "AUGUST 2, 2012", title: "CLIENTS & BANKS FLEE", sub: "Credit lines frozen. Total bankruptcy just 48 hours away.", metric: "-75% STOCK", metricLabel: "OVERNIGHT COLLAPSE" },
+  { type: "image", imgSrc: "images/scene14.jpg", badge: "48 HOURS LATER", title: "EMERGENCY BAILOUT", sub: "Rival Wall Street firms stepped in with $400 million." },
+  { type: "hud", badge: "HOSTILE RESCUE", title: "PENNIES ON THE DOLLAR", sub: "Not out of kindness—they took over the entire company.", metric: "$400,000,000", metricLabel: "EMERGENCY BAILOUT" },
+  { type: "alert", badge: "THE END OF AN ERA", title: "ACQUIRED & ERASED", sub: "Knight Capital was absorbed by Getco and vanished forever.", metric: "KNIGHT CAPITAL", metricLabel: "ERASED FROM WALL STREET" },
+  { type: "image", imgSrc: "images/scene14.jpg", badge: "REGULATORY PENALTY", title: "SEC INVESTIGATION", sub: "Fined $12 million for lacking basic software safety checks." },
+  { type: "hud", badge: "SEC PENALTY", title: "$12 MILLION FINE", sub: "For dead code, manual updates, and ignored warnings.", metric: "$12,000,000", metricLabel: "SEC ENFORCEMENT FINE" },
+  { type: "image", imgSrc: "images/scene13.jpg", badge: "THREE TINY FAILURES", title: "NO HACKER NEEDED", sub: "Dead code. One missed server. 97 unread warning emails." },
+  { type: "image", imgSrc: "images/scene05.jpg", badge: "MODERN WALL STREET", title: "ALGORITHMS RULE TODAY", sub: "Over 80% of all stock trades are now controlled by code." },
+  { type: "hud", badge: "TODAY'S REALITY", title: "FASTER THAN EVER", sub: "Smarter, more complex, and moving at the speed of light.", metric: "80%+ TRADES", metricLabel: "CONTROLLED BY ALGORITHMS" },
+  { type: "image", imgSrc: "images/scene15.jpg", badge: "THE UNCOMFORTABLE QUESTION", title: "WAITING IN THE DARK", sub: "Deep inside the servers running the global economy right now..." },
+  { type: "hud", badge: "VEXAL LEDGER", title: "HOW MANY SERVER EIGHTS?", sub: "How many dormant glitches are still waiting to wake up?", metric: "SERVER 08", metricLabel: "STILL WAITING?" },
 ];
 
 const DocumentaryScene: React.FC<{ data: SceneData }> = ({ data }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const scale = interpolate(frame, [0, SCENE_DURATION], [1, 1.08], { extrapolateRight: "clamp" });
+  // Start at 1.08x zoom to crop out corner watermarks cleanly
+  const scale = interpolate(frame, [0, SCENE_DURATION], [1.08, 1.16], { extrapolateRight: "clamp" });
   const enter = spring({ frame, fps, config: { damping: 14, stiffness: 120 } });
   const textY = interpolate(enter, [0, 1], [40, 0]);
   const opacity = interpolate(frame, [0, 10], [0, 1], { extrapolateRight: "clamp" });
@@ -95,6 +131,7 @@ const DocumentaryScene: React.FC<{ data: SceneData }> = ({ data }) => {
             height: "100%",
             objectFit: "cover",
             transform: `scale(${scale})`,
+            transformOrigin: "center center",
             filter: "brightness(0.55) contrast(1.1)",
           }}
         />
@@ -113,7 +150,7 @@ const DocumentaryScene: React.FC<{ data: SceneData }> = ({ data }) => {
               />
               <circle cx="1000" cy={280 + interpolate(frame, [0, SCENE_DURATION], [0, 90])} r="8" fill="#ff3b30" />
             </svg>
-            <div style={{ position: "absolute", top: 20, right: 40, color: "#ff3b30", fontSize: 24, fontWeight: "bold" }}>▼ MARKET COLLAPSE</div>
+            <div style={{ position: "absolute", top: 20, right: 40, color: "#ff3b30", fontSize: 24, fontWeight: "bold" }}>▼ {data.metric || "MARKET COLLAPSE"}</div>
           </div>
         </AbsoluteFill>
       )}
@@ -122,7 +159,7 @@ const DocumentaryScene: React.FC<{ data: SceneData }> = ({ data }) => {
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", paddingBottom: "140px" }}>
           <div style={{ border: "2px solid #00f5d433", borderRadius: "12px", background: "rgba(0,245,212,0.03)", padding: "40px 60px", textAlign: "center", boxShadow: "0 0 50px rgba(0,245,212,0.1)" }}>
             <div style={{ color: "#00f5d4", fontSize: 20, fontWeight: 800, letterSpacing: 4, marginBottom: 12 }}>{data.metricLabel || "METRIC"}</div>
-            <div style={{ color: "#ffffff", fontSize: 88, fontWeight: 900, fontFamily: "monospace", textShadow: "0 0 30px #00f5d4aa" }}>{data.metric}</div>
+            <div style={{ color: "#ffffff", fontSize: 84, fontWeight: 900, fontFamily: "monospace", textShadow: "0 0 30px #00f5d4aa" }}>{data.metric}</div>
           </div>
         </AbsoluteFill>
       )}
@@ -131,8 +168,8 @@ const DocumentaryScene: React.FC<{ data: SceneData }> = ({ data }) => {
         <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", paddingBottom: "140px" }}>
           <div style={{ border: "2px solid #ff3b3044", borderRadius: "12px", background: "rgba(255,59,48,0.04)", padding: "40px 60px", textAlign: "center", boxShadow: "0 0 50px rgba(255,59,48,0.15)" }}>
             <div style={{ color: "#ff3b30", fontSize: 22, fontWeight: 800, letterSpacing: 6, marginBottom: 12 }}>⚠️ WARNING ALERT</div>
-            <div style={{ color: "#ffffff", fontSize: 56, fontWeight: 900 }}>{data.metric}</div>
-            <div style={{ color: "#ff8b80", fontSize: 24, fontWeight: 600, marginTop: 10 }}>{data.metricLabel}</div>
+            <div style={{ color: "#ffffff", fontSize: 56, fontWeight: 900 }}>{data.metric || data.title}</div>
+            <div style={{ color: "#ff8b80", fontSize: 24, fontWeight: 600, marginTop: 10 }}>{data.metricLabel || data.badge}</div>
           </div>
         </AbsoluteFill>
       )}
@@ -160,11 +197,16 @@ const DocumentaryScene: React.FC<{ data: SceneData }> = ({ data }) => {
 };
 
 export const KnightCapitalDocumentary: React.FC = () => {
+  const totalScenes = SCENES.length;
   return (
     <AbsoluteFill style={{ backgroundColor: "#020506" }}>
       <Audio src={staticFile("audio/voiceover.mp3")} />
-      {Array.from({ length: 78 }, (_, i) => SCENES[i % SCENES.length]).map((scene, i) => (
-        <Sequence key={i} from={i * SCENE_DURATION} durationInFrames={SCENE_DURATION}>
+      {SCENES.map((scene, i) => (
+        <Sequence
+          key={i}
+          from={Math.round((i * 16770) / totalScenes)}
+          durationInFrames={Math.round(16770 / totalScenes) + 1}
+        >
           <DocumentaryScene data={scene} />
         </Sequence>
       ))}
