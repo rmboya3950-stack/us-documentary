@@ -1,4 +1,4 @@
-name: Render Vexal Documentary
+name: Render Vexal Short
 on:
   push:
     branches: [main, master]
@@ -15,11 +15,11 @@ jobs:
         with:
           node-version: 20
       - run: npm ci || npm install
-      - name: Render Documentary
-        run: npx remotion render KnightCapitalDocumentary out/KnightCapital_Doc.mp4
+      - name: Render Short
+        run: npx remotion render KnightCapitalShort out/KnightCapital_Short.mp4
       - name: Upload to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="video-$(date +%Y%m%d-%H%M%S)"
-          gh release create "$TAG" out/KnightCapital_Doc.mp4 --title "Knight Capital Documentary ($TAG)" --notes "9-min HD Documentary"
+          TAG="short-$(date +%Y%m%d-%H%M%S)"
+          gh release create "$TAG" out/KnightCapital_Short.mp4 --title "Knight Capital Short ($TAG)" --notes "42-sec 9:16 Viral Short"
